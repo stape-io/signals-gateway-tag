@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/signals-gateway-tag'
 versions:
+  - sha: d451ce85e0324ab759f3303c43905d9d88c26a24
+    changeNotes: Added other data layer event names to automapping in Inherit from DataLayer.
   - sha: 3043e2870b3245c2443fc1102af7f4a67766e3a1
     changeNotes: Forced casting to string before normalization when storing User Data in hashed format. Port consent improvements from Facebook Pixel tag. Add unit tests.
   - sha: 20ec87f6be3e019608fd35a576dfb7d089baeece
