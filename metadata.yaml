@@ -1,6 +1,8 @@
 homepage: 'https://stape.io/'
 documentation: 'https://github.com/stape-io/signals-gateway-tag'
 versions:
+  - sha: eb0c0ed9d07ba9d416ad748f8611543073a2d248
+    changeNotes: Call gtmOnSuccess or gtmOnFailure exactly once.
   - sha: d451ce85e0324ab759f3303c43905d9d88c26a24
     changeNotes: Added other data layer event names to automapping in Inherit from DataLayer.
   - sha: 3043e2870b3245c2443fc1102af7f4a67766e3a1
