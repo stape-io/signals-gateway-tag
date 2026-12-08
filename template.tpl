@@ -659,14 +659,18 @@ const setInWindow = require('setInWindow');
 const sha256 = require('sha256');
 const templateStorage = require('templateStorage');
 
-// Call-once methods.
-let gtmOnSuccess = () => {
-  gtmOnSuccess = () => {};
+// Call-once methods. They share one flag, so only the first call of either one reaches GTM.
+let isTagExecutionFinished = false;
+
+const gtmOnSuccess = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnSuccess();
 };
 
-let gtmOnFailure = () => {
-  gtmOnFailure = () => {};
+const gtmOnFailure = () => {
+  if (isTagExecutionFinished) return;
+  isTagExecutionFinished = true;
   return data.gtmOnFailure();
 };
 
@@ -2757,6 +2761,11 @@ scenarios:
     mock('addConsentListener', (type, callback) => {
       consentListenerCallback = callback;
     });
+    // The sgw script fails after the grant: the tag already reported success, so gtmOnFailure must not run.
+    mock('injectScript', (url, onsuccess, onfailure) => {
+      injectScriptCalls.push({ url: url });
+      if (url === 'https://stapecdn.com/sgw/v1.js') onfailure();
+    });
 
     runCode(mockData);
 
@@ -2768,6 +2777,7 @@ scenarios:
 
     assertThat(injectScriptCalls.length).isGreaterThan(0);
     assertThat(injectScriptCalls[0].url).isEqualTo('https://stapecdn.com/sgw/v1.js');
+    assertApi('gtmOnFailure').wasNotCalled();
 
     const grantCalls = cbqCalls.filter((c) => c[0] === 'consent' && c[1] === 'grant');
     assertThat(grantCalls.length).isGreaterThan(0);
@@ -2937,6 +2947,10 @@ setup: |-
 
 
 ___NOTES___
+
+2026-12-08 - Change Notes:
+  - Report the tag's result to GTM exactly once: gtmOnSuccess and gtmOnFailure now share one flag, so when Google Consent Mode delays loading the Signals Gateway scripts and one of them then fails to load, GTM no longer receives a failure after the success it already got
+  - Extend the consent listener test so the Signals Gateway script fails to load after consent is granted
 
 2026-08-13 - Change Notes:
   - Add other data layer event names to automapping in "Inherit from DataLayer". Review your tag setup if you use this option in the Event Name Setup Method field.
